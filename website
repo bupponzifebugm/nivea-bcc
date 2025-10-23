@@ -1,0 +1,448 @@
+<!-- Chosen Palette: Nivea Calm (White, Gray-50, Nivea Blue Accent) -->
+<!-- Application Structure Plan: A tab-based single-page application (SPA) was chosen for maximum clarity and ease of navigation. Users can toggle between "Porter's 5 Forces" and "McKinsey 7S" models. This structure separates the external (competitive) analysis from the internal (organizational) analysis, allowing the user to focus on one framework at a time. Each framework features an interactive diagram (built with HTML/Tailwind Grid) where clicking an element populates a dedicated detail panel. This interaction encourages exploration and makes the dense information highly digestible, fulfilling the goal of user understanding and synthesis. -->
+<!-- Visualization & Content Choices: 
+    1.  Porter's 5 Forces: Goal: Analyze competitive landscape. Viz: 5-box diagram (HTML/Grid) + Radar Chart (Chart.js). Interaction: Click box -> update detail panel. Justification: The grid diagram clearly shows the 5 forces, and the click-to-reveal-details interaction simplifies complex analysis. The radar chart provides an instant quantitative summary of force intensity.
+    2.  McKinsey 7S Model: Goal: Analyze organizational alignment. Viz: 7-box grid diagram (HTML/Grid) representing the hub-and-spoke model. Interaction: Click "S" element -> update detail panel. Justification: A CSS grid is used to build the 7S relationship (Shared Values at the center), avoiding SVG. Click-to-reveal is essential for breaking down the 7 distinct-but-related elements.
+    3.  Navigation: Goal: Switch between models. Viz: Tab buttons (HTML/Tailwind). Interaction: Click -> Show/hide content sections. Justification: Standard, intuitive SPA navigation.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nivea Strategic Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 300px;
+            max-height: 350px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .tab-link {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-bottom-width: 3px;
+            border-color: transparent;
+        }
+        .tab-link.active {
+            border-color: #003366;
+            color: #003366;
+            font-weight: 600;
+        }
+        .diagram-box {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            min-height: 100px;
+        }
+        .diagram-box:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        .diagram-box.active {
+            background-color: #ebf8ff;
+            border-color: #005A9C;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="w-8 h-8 bg-[#003366] rounded-full flex items-center justify-center text-white font-bold text-lg">N</span>
+                    <h1 class="ml-3 text-2xl font-bold text-[#003366]">Nivea Strategic Analysis</h1>
+                </div>
+                <div class="flex space-x-8">
+                    <button class="tab-link py-4 px-1 text-lg font-medium text-gray-600 hover:text-[#003366]" data-tab="porter">Porter's 5 Forces</button>
+                    <button class="tab-link py-4 px-1 text-lg font-medium text-gray-600 hover:text-[#003366]" data-tab="mckinsey">McKinsey 7S</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+
+        <section id="porter" class="tab-content">
+            <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-[#003366] mb-4">Porter's 5 Forces: Skincare Industry</h2>
+                <p class="text-lg text-gray-700 mb-8">
+                    This model analyzes the competitive environment of the skincare industry Nivea operates in. It helps identify the intensity of competition and the attractiveness of the market. The five forces determine where power lies in the industry. Click on any force in the diagram to see a detailed analysis.
+                </p>
+
+                <div class="lg:grid lg:grid-cols-12 lg:gap-8">
+                    <div class="lg:col-span-7">
+                        <h3 class="text-2xl font-semibold text-gray-800 mb-6 text-center">Competitive Forces Diagram</h3>
+                        <div class="grid grid-cols-3 grid-rows-3 gap-3 sm:gap-5">
+
+                            <div class="col-start-2 row-start-1 flex items-center justify-center">
+                                <div class="diagram-box porter-box w-full bg-white p-4 rounded-lg shadow border border-gray-200 flex flex-col items-center justify-center text-center" data-force="entrants">
+                                    <span class="text-4xl mb-2">&darr;</span>
+                                    <h4 class="font-semibold text-sm sm:text-base text-[#003366]">Threat of New Entrants</h4>
+                                </div>
+                            </div>
+                            
+                            <div class="col-start-1 row-start-2 flex items-center justify-center">
+                                <div class="diagram-box porter-box w-full bg-white p-4 rounded-lg shadow border border-gray-200 flex flex-col items-center justify-center text-center" data-force="suppliers">
+                                    <span class="text-4xl mb-2">&rarr;</span>
+                                    <h4 class="font-semibold text-sm sm:text-base text-[#003366]">Bargaining Power of Suppliers</h4>
+                                </div>
+                            </div>
+                            
+                            <div class="col-start-2 row-start-2 flex items-center justify-center">
+                                <div class="diagram-box porter-box w-full bg-blue-50 p-4 rounded-lg shadow-inner border-2 border-dashed border-blue-300 flex flex-col items-center justify-center text-center" data-force="rivalry">
+                                    <h4 class="font-bold text-base sm:text-lg text-[#003366]">Rivalry Among Competitors</h4>
+                                </div>
+                            </div>
+                            
+                            <div class="col-start-3 row-start-2 flex items-center justify-center">
+                                <div class="diagram-box porter-box w-full bg-white p-4 rounded-lg shadow border border-gray-200 flex flex-col items-center justify-center text-center" data-force="buyers">
+                                    <span class="text-4xl mb-2">&larr;</span>
+                                    <h4 class="font-semibold text-sm sm:text-base text-[#003366]">Bargaining Power of Buyers</h4>
+                                </div>
+                            </div>
+
+                            <div class="col-start-2 row-start-3 flex items-center justify-center">
+                                <div class="diagram-box porter-box w-full bg-white p-4 rounded-lg shadow border border-gray-200 flex flex-col items-center justify-center text-center" data-force="substitutes">
+                                    <span class="text-4xl mb-2">&uarr;</span>
+                                    <h4 class="font-semibold text-sm sm:text-base text-[#003366]">Threat of Substitutes</h4>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="mt-8">
+                             <h3 class="text-2xl font-semibold text-gray-800 mb-4 text-center">Force Intensity Summary</h3>
+                            <div class="chart-container">
+                                <canvas id="porterChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 mt-8 lg:mt-0">
+                        <div class="bg-gray-50 p-6 rounded-lg border border-gray-200 sticky top-24">
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-4">Analysis Details</h3>
+                            <div id="porterDetailPanel" class="space-y-4">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="mckinsey" class="tab-content">
+            <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-[#003366] mb-4">McKinsey 7S Model: Organizational Alignment</h2>
+                <p class="text-lg text-gray-700 mb-8">
+                    This model assesses Nivea's organizational effectiveness. For the 2025 strategy to succeed, all seven elements must be aligned. The "Hard S" (blue) are tangible and easy to identify, while the "Soft S" (gray) are less tangible and related to culture. Click any element to see its analysis.
+                </p>
+
+                <div class="lg:grid lg:grid-cols-12 lg:gap-8">
+                    <div class="lg:col-span-7">
+                        <h3 class="text-2xl font-semibold text-gray-800 mb-6 text-center">7S Alignment Diagram</h3>
+                        
+                        <div class="grid grid-cols-3 gap-4 max-w-2xl mx-auto items-center justify-center p-6 min-h-[500px]">
+                            
+                            <div class="diagram-box mckinsey-box bg-blue-100 border border-blue-300 p-4 shadow flex items-center justify-center text-center rounded-full w-36 h-36 sm:w-40 sm:h-40 mx-auto" data-s="strategy">
+                                <div>
+                                    <h4 class="font-bold text-sm sm:text-base text-blue-900 mb-1">Strategy</h4>
+                                    <p class="text-xs sm:text-sm text-blue-800" id="brief-strategy"></p>
+                                </div>
+                            </div>
+                            
+                            <div class="diagram-box mckinsey-box bg-blue-100 border border-blue-300 p-4 shadow flex items-center justify-center text-center rounded-full w-36 h-36 sm:w-40 sm:h-40 mx-auto" data-s="structure">
+                                <div>
+                                    <h4 class="font-bold text-sm sm:text-base text-blue-900 mb-1">Structure</h4>
+                                    <p class="text-xs sm:text-sm text-blue-800" id="brief-structure"></p>
+                                </div>
+                            </div>
+                            
+                            <div class="diagram-box mckinsey-box bg-blue-100 border border-blue-300 p-4 shadow flex items-center justify-center text-center rounded-full w-36 h-36 sm:w-40 sm:h-40 mx-auto" data-s="systems">
+                                <div>
+                                    <h4 class="font-bold text-sm sm:text-base text-blue-900 mb-1">Systems</h4>
+                                    <p class="text-xs sm:text-sm text-blue-800" id="brief-systems"></p>
+                                </div>
+                            </div>
+
+                            <div class="diagram-box mckinsey-box bg-gray-100 border border-gray-300 p-4 shadow flex items-center justify-center text-center rounded-full w-36 h-36 sm:w-40 sm:h-40 mx-auto" data-s="skills">
+                                <div>
+                                    <h4 class="font-bold text-sm sm:text-base text-gray-700 mb-1">Skills</h4>
+                                    <p class="text-xs sm:text-sm text-gray-600" id="brief-skills"></p>
+                                </div>
+                            </div>
+                            
+                            <div class="diagram-box mckinsey-box bg-[#003366] text-white p-4 shadow-lg flex items-center justify-center text-center rounded-full w-44 h-44 sm:w-48 sm:h-48 mx-auto transform scale-105" data-s="values">
+                                <div>
+                                    <h4 class="font-bold text-base sm:text-lg mb-1">Shared Values</h4>
+                                    <p class="text-xs sm:text-sm" id="brief-values"></p>
+                                </div>
+                            </div>
+
+                            <div class="diagram-box mckinsey-box bg-gray-100 border border-gray-300 p-4 shadow flex items-center justify-center text-center rounded-full w-36 h-36 sm:w-40 sm:h-40 mx-auto" data-s="style">
+                                <div>
+                                    <h4 class="font-bold text-sm sm:text-base text-gray-700 mb-1">Style</h4>
+                                    <p class="text-xs sm:text-sm text-gray-600" id="brief-style"></p>
+                                </div>
+                            </div>
+
+                            <div></div>
+
+                            <div class="diagram-box mckinsey-box bg-gray-100 border border-gray-300 p-4 shadow flex items-center justify-center text-center rounded-full w-36 h-36 sm:w-40 sm:h-40 mx-auto" data-s="staff">
+                                <div>
+                                    <h4 class="font-bold text-sm sm:text-base text-gray-700 mb-1">Staff</h4>
+                                    <p class="text-xs sm:text-sm text-gray-600" id="brief-staff"></p>
+                                </div>
+                            </div>
+                            
+                            <div></div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 mt-8 lg:mt-0">
+                        <div class="bg-gray-50 p-6 rounded-lg border border-gray-200 sticky top-24">
+                            <h3 class="text-2xl font-semibold text-gray-800 mb-4">Element Analysis</h3>
+                            <div id="mckinseyDetailPanel" class="space-y-4">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-8 mt-12 border-t border-gray-200">
+        <p class="text-gray-500">Interactive Strategic Analysis | Generated by AI</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const tabs = document.querySelectorAll('.tab-link');
+            const contents = document.querySelectorAll('.tab-content');
+
+            const porterBoxes = document.querySelectorAll('.porter-box');
+            const porterDetailPanel = document.getElementById('porterDetailPanel');
+            
+            const mckinseyBoxes = document.querySelectorAll('.mckinsey-box');
+            const mckinseyDetailPanel = document.getElementById('mckinseyDetailPanel');
+
+            const porterData = {
+                entrants: {
+                    title: 'Threat of New Entrants',
+                    rating: 'Medium-High',
+                    color: 'text-orange-600',
+                    text: "Competing at Nivea's global scale requires massive capital for R&D, distribution (>300k stores), and marketing. However, e-commerce (20% of the market) and social media create low barriers for niche, digital-native brands to enter and target specific demographics like Gen Z, posing a significant 'death by a thousand cuts' threat."
+                },
+                suppliers: {
+                    title: 'Bargaining Power of Suppliers',
+                    rating: 'Low',
+                    color: 'text-green-600',
+                    text: "Most raw materials for mass-market skincare (oils, glycerine, packaging) are commodities available from numerous suppliers. As a massive global buyer, Beiersdorf (Nivea) has significant leverage to negotiate favorable prices. This power is very low."
+                },
+                rivalry: {
+                    title: 'Rivalry Among Competitors',
+                    rating: 'High',
+                    color: 'text-red-600',
+                    text: "This is the most intense force. The market is a battlefield of global giants (like Unilever's Vaseline) and strong local champions (like Marina and Citra). Competition is fierce, based on aggressive advertising (e.g., '10x Brightening'), rapid innovation, and fighting for shelf space in key channels like minimarkets (40% of sales)."
+                },
+                buyers: {
+                    title: 'Bargaining Power of Buyers',
+                    rating: 'High',
+                    color: 'text-red-600',
+                    text: "Switching costs are virtually zero. A Gen Z consumer can easily switch from Nivea to a competitor based on a promotion, a new trend, or an influencer review. High price sensitivity and instant access to online information give buyers significant power."
+                },
+                substitutes: {
+                    title: 'Threat of Substitutes',
+                    rating: 'Medium',
+                    color: 'text-yellow-600',
+                    text: "These are not direct competitors but different product categories, such as professional dermatological treatments, 'beauty from within' supplements, or DIY home remedies. While moderate for a staple like lotion, the 'beauty from within' trend is growing and could impact long-term habits."
+                }
+            };
+
+            const mckinseyData = {
+                strategy: {
+                    title: 'Strategy (Hard S)',
+                    brief: "The 2025 plan to win Gen Z via Portfolio, Communication, and Channel pillars.",
+                    text: "Nivea's 2025 strategy is a clear and actionable plan to win Gen Z. It's built on three pillars: 1) **Portfolio:** Win in key benefit areas (Brightening), 2) **Communication:** Develop an integrated strategy for Gen Z, and 3) **Channel:** Maximize availability and visibility both offline and online."
+                },
+                structure: {
+                    title: 'Structure (Hard S)',
+                    brief: "Global matrix organization by Function, Geography, and Brand/Category.",
+                    text: "Nivea operates within a large, global matrix structure at Beiersdorf, organized by Function (R&D, Marketing), Geography (e.g., Nivea Indonesia), and Brand/Category (Body, Face). This allows for global consistency while enabling local teams to adapt strategies to their specific market."
+                },
+                systems: {
+                    title: 'Systems (Hard S)',
+                    brief: "Daily processes. Must adapt marketing & sales systems for Gen Z insights and omnichannel.",
+                    text: "These are the daily processes. Nivea's strengths are in R&D, quality control, and supply chain. The 2025 strategy highlights a need to adapt its *marketing and sales systems* for new processes in Gen Z insight generation, digital content creation, and omnichannel (offline + e-commerce) management."
+                },
+                values: {
+                    title: 'Shared Values (Soft S)',
+                    brief: "Core value is 'Care.' The central challenge is making this resonate with Gen Z.",
+                    text: "The core, unifying value of Nivea is **'Care.'** This is the central idea of the brand, supported by trust, quality, and reliability. The key challenge is translating this value into a language that resonates with Gen Z, who may also associate 'care' with authenticity, social responsibility, and sustainability."
+                },
+                style: {
+                    title: 'Style (Soft S)',
+                    brief: "Leadership must shift from cautious to agile and market-responsive.",
+                    text: "Refers to leadership style. Traditionally, as a German company, the style is cautious, quality-focused, and deliberate. The 2025 strategy implies a necessary shift towards a more **agile, market-responsive, and digitally-savvy** leadership style to react quickly to trends and local consumer insights."
+                },
+                staff: {
+                    title: 'Staff (Soft S)',
+                    brief: "Must have staff (brand, digital) who deeply understand the Gen Z audience.",
+                    text: "Nivea employs a large, professional workforce. The success of the 2025 strategy depends on having staff (e.g., brand managers, digital marketers) who deeply understand the Gen Z audience and have the skills to execute the new communication and channel plans effectively."
+                },
+                skills: {
+                    title: 'Skills (Soft S)',
+                    brief: "Must build new skills in Gen Z insight & digital content, beyond core R&D.",
+                    text: "These are the organization's core competencies. Nivea's traditional skills are in dermatological R&D and mass-market retail distribution. The 2025 strategy identifies a need to build **new skills** in Gen Z insight, digital content strategy, and sophisticated omnichannel management."
+                }
+            };
+
+            function showTab(tabId) {
+                contents.forEach(content => {
+                    content.classList.add('hidden');
+                });
+                tabs.forEach(tab => {
+                    tab.classList.remove('active');
+                });
+
+                document.getElementById(tabId).classList.remove('hidden');
+                document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            }
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    showTab(tab.dataset.tab);
+                });
+            });
+
+            function updatePorterDetail(force) {
+                const data = porterData[force];
+                porterDetailPanel.innerHTML = `
+                    <h4 class="text-xl font-semibold ${data.color}">${data.title}</h4>
+                    <p class="text-lg font-medium ${data.color}">Intensity: ${data.rating}</p>
+                    <p class="text-gray-700 leading-relaxed">${data.text}</p>
+                `;
+                porterBoxes.forEach(box => box.classList.remove('active'));
+                document.querySelector(`.porter-box[data-force="${force}"]`).classList.add('active');
+            }
+
+            porterBoxes.forEach(box => {
+                box.addEventListener('click', () => {
+                    updatePorterDetail(box.dataset.force);
+                });
+            });
+            
+            function updateMcKinseyDetail(s) {
+                const data = mckinseyData[s];
+                mckinseyDetailPanel.innerHTML = `
+                    <h4 class="text-xl font-semibold ${data.title.includes('(Hard S)') ? 'text-blue-800' : 'text-gray-800'}">${data.title}</h4>
+                    <p class="text-gray-700 leading-relaxed">${data.text}</p>
+                `;
+                mckinseyBoxes.forEach(box => box.classList.remove('active'));
+                document.querySelector(`.mckinsey-box[data-s="${s}"]`).classList.add('active');
+            }
+
+            mckinseyBoxes.forEach(box => {
+                box.addEventListener('click', () => {
+                    updateMcKinseyDetail(box.dataset.s);
+                });
+            });
+
+            function initPorterChart() {
+                const ctx = document.getElementById('porterChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Rivalry', 'Buyer Power', 'New Entrants', 'Substitutes', 'Supplier Power'],
+                        datasets: [{
+                            label: 'Force Intensity (out of 5)',
+                            data: [5, 5, 4, 3, 2],
+                            fill: true,
+                            backgroundColor: 'rgba(0, 51, 102, 0.2)',
+                            borderColor: 'rgb(0, 51, 102)',
+                            pointBackgroundColor: 'rgb(0, 51, 102)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgb(0, 51, 102)'
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        scales: {
+                            r: {
+                                min: 0,
+                                max: 5,
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1,
+                                    backdropColor: 'rgba(255, 255, 255, 0.75)',
+                                    color: '#4b5563'
+                                },
+                                grid: {
+                                    color: '#e5e7eb'
+                                },
+                                angleLines: {
+                                    color: '#e5e7eb'
+                                },
+                                pointLabels: {
+                                    font: {
+                                        size: 13,
+                                        weight: '500'
+                                    },
+                                    color: '#1f2937'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#374151',
+                                    font: {
+                                        size: 14
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function populateMcKinseyBriefs() {
+                for (const key in mckinseyData) {
+                    const briefElement = document.getElementById(`brief-${key}`);
+                    if (briefElement) {
+                        briefElement.textContent = mckinseyData[key].brief;
+                    }
+                }
+            }
+
+            showTab('porter');
+            initPorterChart();
+            populateMcKinseyBriefs();
+            updatePorterDetail('rivalry');
+            updateMcKinseyDetail('values');
+        });
+    </script>
+</body>
+</html>
+
